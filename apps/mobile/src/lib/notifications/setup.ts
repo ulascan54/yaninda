@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 /** Android bildirim kanalı: yaşlı bireyin hatırlatmaları. */
@@ -40,13 +41,13 @@ async function setup(): Promise<void> {
     await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
       name: 'Hatırlatmalar',
       description: 'Yemek, ilaç ve uyku hatırlatmaları',
-      importance: Notifications.AndroidImportance.HIGH,
+      importance: AndroidImportance.HIGH,
       sound: 'default',
       enableVibrate: true,
       vibrationPattern: [0, 400, 250, 400],
       // İçerik gizliliğini bildirim metniyle biz yönetiyoruz (lock_screen_details=false iken metin
       // zaten geneldir). Kullanıcının sistem genelindeki "hassas içeriği gizle" ayarı yine geçerlidir.
-      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+      lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
       showBadge: true,
     });
   }

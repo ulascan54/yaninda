@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { IosAuthorizationStatus } from 'expo-notifications';
 import { useEffect, useSyncExternalStore } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 
@@ -12,14 +13,14 @@ function toState(settings: Notifications.NotificationPermissionsStatus): Permiss
   // iOS'ta kök `status` yerine `ios.status` yorumlanmalı (Expo belgesi).
   const iosStatus = settings.ios?.status;
   if (
-    iosStatus === Notifications.IosAuthorizationStatus.PROVISIONAL ||
-    iosStatus === Notifications.IosAuthorizationStatus.EPHEMERAL ||
-    iosStatus === Notifications.IosAuthorizationStatus.AUTHORIZED
+    iosStatus === IosAuthorizationStatus.PROVISIONAL ||
+    iosStatus === IosAuthorizationStatus.EPHEMERAL ||
+    iosStatus === IosAuthorizationStatus.AUTHORIZED
   ) {
     return 'granted';
   }
   if (settings.status === 'undetermined') return 'undetermined';
-  if (iosStatus === Notifications.IosAuthorizationStatus.NOT_DETERMINED) return 'undetermined';
+  if (iosStatus === IosAuthorizationStatus.NOT_DETERMINED) return 'undetermined';
   return 'denied';
 }
 
