@@ -162,3 +162,18 @@ class OccurrenceOut(BaseModel):
             missed_at=occ.missed_at,
             is_late=occ.status == OccurrenceStatus.ACKNOWLEDGED_LATE,
         )
+
+
+class TodaySummary(BaseModel):
+    total: int
+    acknowledged: int
+    acknowledged_late: int
+    missed: int
+    pending: int  # Henüz onay bekleyen (`scheduled`)
+
+
+class TodayOut(BaseModel):
+    date: date
+    timezone: str
+    summary: TodaySummary
+    occurrences: list[OccurrenceOut]

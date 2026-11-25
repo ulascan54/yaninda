@@ -8,6 +8,7 @@ from yaninda_api.api.routes import (
     me,
     occurrences,
     reminder_rules,
+    tracking,
 )
 from yaninda_api.core.config import get_settings
 
@@ -24,6 +25,7 @@ def create_app() -> FastAPI:
     app.include_router(reminder_rules.router, prefix=API_PREFIX)
     app.include_router(occurrences.router, prefix=API_PREFIX)
     app.include_router(me.router, prefix=API_PREFIX)
+    app.include_router(tracking.router, prefix=API_PREFIX)
     return app
 
 
