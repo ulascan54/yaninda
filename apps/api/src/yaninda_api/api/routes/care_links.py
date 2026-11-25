@@ -23,7 +23,8 @@ def list_care_links(user: CurrentUser, db: DbSession) -> list[CareLinkOut]:
         .where(party == user.id, CareLink.status == CareLinkStatus.ACTIVE)
         .order_by(CareLink.created_at)
     ).all()
-    return [care_link_out(db, link) for link in links]
+    with_status = user.role == UserRole.FAMILY
+    return [care_link_out(db, link, with_elder_status=with_status) for link in links]
 
 
 @router.delete("/{link_id}", status_code=status.HTTP_204_NO_CONTENT)

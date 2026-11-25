@@ -16,6 +16,7 @@ class UserOut(BaseModel):
     role: UserRole
     display_name: str
     email: str | None
+    lock_screen_details: bool
 
 
 class RegisterRequest(BaseModel):

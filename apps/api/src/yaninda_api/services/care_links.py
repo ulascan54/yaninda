@@ -6,8 +6,8 @@ from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from yaninda_api.models import CareLink, CareLinkStatus, User, UserRole
-from yaninda_api.schemas.care_links import CareLinkOut, UserRef
+from yaninda_api.models import CareLink, CareLinkStatus, Device, User, UserRole
+from yaninda_api.schemas.care_links import CareLinkOut, ElderStatus, UserRef
 
 # Bağı olmayan aile bireyi için varlık sızdırmayan ortak yanıt
 ELDER_NOT_FOUND = HTTPException(
@@ -77,7 +77,22 @@ def active_family_ids(db: Session, elder_user_id: uuid.UUID) -> list[uuid.UUID]:
     )
 
 
-def care_link_out(db: Session, link: CareLink) -> CareLinkOut:
+def elder_status(db: Session, elder_user_id: uuid.UUID) -> ElderStatus | None:
+    device = db.scalars(
+        select(Device)
+        .where(Device.user_id == elder_user_id, Device.disabled_at.is_(None))
+        .order_by(Device.last_seen_at.desc())
+        .limit(1)
+    ).first()
+    if device is None:
+        return None
+    return ElderStatus(
+        notifications_permission=device.notifications_permission,
+        last_seen_at=device.last_seen_at,
+    )
+
+
+def care_link_out(db: Session, link: CareLink, *, with_elder_status: bool = False) -> CareLinkOut:
     family = db.get(User, link.family_user_id)
     elder = db.get(User, link.elder_user_id)
     assert family is not None and elder is not None
@@ -87,4 +102,5 @@ def care_link_out(db: Session, link: CareLink) -> CareLinkOut:
         elder_user=UserRef.model_validate(elder),
         consented_at=link.consented_at,
         created_at=link.created_at,
+        elder_status=elder_status(db, elder.id) if with_elder_status else None,
     )

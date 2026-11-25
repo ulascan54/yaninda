@@ -1,6 +1,6 @@
 import enum
 
-from sqlalchemy import CheckConstraint, Enum, String
+from sqlalchemy import Boolean, CheckConstraint, Enum, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from yaninda_api.db.base import Base
@@ -31,3 +31,7 @@ class User(UUIDPrimaryKey, CreatedAt, Base):
     # Küçük harfe normalize edilmiş olarak saklanır.
     email: Mapped[str | None] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str | None] = mapped_column(String(255))
+    # Kilit ekranında hatırlatma başlığı gösterilsin mi (varsayılan: hayır, genel metin)
+    lock_screen_details: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )

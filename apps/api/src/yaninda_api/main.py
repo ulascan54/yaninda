@@ -5,6 +5,7 @@ from yaninda_api.api.routes import (
     care_links,
     elder_invites,
     health,
+    me,
     occurrences,
     reminder_rules,
 )
@@ -22,6 +23,7 @@ def create_app() -> FastAPI:
     app.include_router(care_links.router, prefix=API_PREFIX)
     app.include_router(reminder_rules.router, prefix=API_PREFIX)
     app.include_router(occurrences.router, prefix=API_PREFIX)
+    app.include_router(me.router, prefix=API_PREFIX)
     return app
 
 
