@@ -72,7 +72,10 @@ def test_worker_marks_missed_once_and_notifies_each_family_member(
         family["user"]["id"],
         second["user"]["id"],
     }
-    assert all(r.kind == NotificationKind.MISSED and r.status == OutboxStatus.PENDING for r in rows)
+    # Aile bireylerinin kayıtlı cihazı yok: gönderim adımı bunu açıkça işaretler
+    assert all(
+        r.kind == NotificationKind.MISSED and r.status == OutboxStatus.NO_DEVICES for r in rows
+    )
     assert rows[0].title == "Fatma Teyze henüz onaylamadı"
     hhmm = (occ.scheduled_at + timedelta(hours=3)).strftime("%H:%M")  # İstanbul = UTC+3
     assert rows[0].body == f"{hhmm} Tansiyon ilacı hatırlatması 30 dakikadır onay bekliyor."
