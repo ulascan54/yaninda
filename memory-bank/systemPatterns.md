@@ -15,15 +15,22 @@ yaninda/
 - PostgreSQL: Homebrew'da hâlihazırda çalışan servis kullanılır (Docker gerekmiyor).
 
 ## Backend desenleri
-- `app/core/config.py`: pydantic-settings ile tek `Settings` nesnesi (`.env`'den okur).
-- `app/db/session.py`: SQLAlchemy engine/sessionmaker; `get_db` bağımlılığı.
-- `app/api/routes/*`: router başına dosya; `app/main.py` uygulama fabrikası (`create_app`).
+Paket: `apps/api/src/yaninda_api/` (uv src düzeni).
+- `core/config.py`: pydantic-settings ile tek `Settings` nesnesi (`.env`'den okur).
+- `db/session.py`: lazy SQLAlchemy engine/sessionmaker (`lru_cache`); `get_db` bağımlılığı.
+- `api/routes/*`: router başına dosya; `main.py` uygulama fabrikası (`create_app`).
+- API varsayılan portu **8100** (bu Mac'te 8000'i başka proje kullanıyor).
 - Sağlık: `GET /health` (canlılık, DB'ye dokunmaz) ve `GET /health/db` (DB'ye `SELECT 1`, 503 döner).
 - Testler: pytest + FastAPI TestClient; DB testleri gerçek PostgreSQL'e bağlanır, yoksa atlanır (skip).
 - Göçler (Alembic) ilk modelle birlikte (Aşama 1: kimlik doğrulama) eklenecek.
 
 ## Mobil desenleri
-- Tema değerleri tek yerde: `theme/colors.ts` (BNA UI) + `theme/tokens.ts` (yazı, boşluk, köşe).
+- Kaynak kök: `apps/mobile/src/` (`@/*` → `src/*`, `@/assets/*` → `assets/*`).
+- Tema değerleri tek yerde: `theme/colors.ts` (`brand` paleti + BNA renk anahtarları),
+  `theme/tokens.ts` (yazı, boşluk, köşe, hareket), `theme/globals.ts` (BNA ölçüleri: HEIGHT 56).
+- BNA UI bileşenleri kopyalanmış kaynaktır; yerel düzeltmeler commit mesajlarında belgelenir.
+  Dikkat: `Button` görünen metni `children` ile alır; `label` yalnızca erişilebilirlik etiketidir.
+- API adresi: `src/config/api.ts` → `EXPO_PUBLIC_API_URL` ya da Metro `hostUri` + `:8100`.
 - Yazı tipi: platform sistem fontu (SF Pro / Roboto) — Türkçe tam destek, Dynamic Type uyumu, ek indirme yok.
 - Açık tema öncelikli; koyu tema sonraki aşamalarda değerlendirilecek.
 

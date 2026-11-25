@@ -15,8 +15,16 @@
 - Expo SDK 58 Node gereksinimi: `^22.13 || ^24.3 || ...` → Node 22.20 uygun
 - BNA UI: `bna-ui@3.0.0` CLI (shadcn tarzı, bileşen kaynağını projeye kopyalar).
   Resmi belgelerde desteklenen SDK sürümü belirtilmemiş; kayıt (registry) RN 0.86 hedefliyor.
-  SDK 58 ile uyum yerel olarak derleme/çalıştırma ile doğrulanmalı.
+  SDK 58 ile doğrulandı (iOS simülatörü + Expo Go 58). Gereken düzeltme: RN 0.88'de `View`/`Text`
+  fonksiyon bileşeni tipi olduğundan `forwardRef<ComponentRef<typeof View>, …>` kullanılmalı.
+  BNA `add` komutu bağımlılıkları SDK uyumlu sürümlerle kurdu (`expo install --check` temiz).
 
 ## Bildirim kısıtları (özet; ayrıntı ilgili aşamada güncellenecek)
 - Expo Go: yerel bildirimler çalışır; **uzak push SDK 53+ itibarıyla desteklenmez** → development build.
 - SDK 58 expo-notifications: Android `delivery: 'alarmClock'` seçeneği eklendi.
+
+## Proje komutları
+- `make setup | db-setup | api | mobile | ios | test | lint | check`
+- Metro'yu arka planda `CI=1` ile çalıştırırsanız dosya izleme kapalıdır; değişiklik için yeniden başlatın.
+- Yerel DB: rol `yaninda` / parola `yaninda_dev` (yalnızca yerel), veritabanları `yaninda`, `yaninda_test`.
+- PostgreSQL 14'ün topluluk desteği Kasım 2026'da sona erdi; ileride 17/18'e geçiş değerlendirilmeli.
