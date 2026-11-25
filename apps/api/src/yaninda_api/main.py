@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from yaninda_api.api.routes import auth, care_links, elder_invites, health
+from yaninda_api.api.routes import auth, care_links, elder_invites, health, reminder_rules
 from yaninda_api.core.config import get_settings
 
 API_PREFIX = "/api/v1"
@@ -13,6 +13,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router, prefix=API_PREFIX)
     app.include_router(elder_invites.router, prefix=API_PREFIX)
     app.include_router(care_links.router, prefix=API_PREFIX)
+    app.include_router(reminder_rules.router, prefix=API_PREFIX)
     return app
 
 
