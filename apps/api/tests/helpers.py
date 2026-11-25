@@ -1,6 +1,13 @@
 """Testlerde ortak kullanılan küçük yardımcılar."""
 
+import uuid
+from datetime import datetime, time, timedelta
+from zoneinfo import ZoneInfo
+
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+from yaninda_api.models import OccurrenceStatus, ReminderKind, ReminderOccurrence, ReminderRule
 
 API = "/api/v1"
 
@@ -32,7 +39,7 @@ def create_elder(client: TestClient, family: dict, name: str = "Fatma Teyze") ->
 
 
 def link_family(client: TestClient, family: dict, elder: dict) -> dict:
-    """Mevcut yaşlı bireye bağlantı kodu ile ikinci bir aile bireyi bağlar."""
+    """Mevcut yaşlı bireye bağlantı kodu ile bir aile bireyi bağlar."""
     invite = client.post(
         f"{API}/elder-invites", json={"kind": "link_existing"}, headers=auth(family)
     )
@@ -48,3 +55,43 @@ def link_family(client: TestClient, family: dict, elder: dict) -> dict:
 
 def elder_id(elder: dict) -> str:
     return elder["user"]["id"]
+
+
+def make_rule(db: Session, elder_user_id: str | uuid.UUID, **overrides: object) -> ReminderRule:
+    """API'yi atlayarak (oluşum üretmeden) doğrudan kural ekler."""
+    values: dict[str, object] = {
+        "elder_user_id": uuid.UUID(str(elder_user_id)),
+        "kind": ReminderKind.MEDICATION,
+        "title": "Tansiyon ilacı",
+        "local_time": time(8, 30),
+        "weekdays": [1, 2, 3, 4, 5, 6, 7],
+        "timezone": "Europe/Istanbul",
+        "ack_window_minutes": 30,
+        "active": True,
+        **overrides,
+    }
+    rule = ReminderRule(**values)
+    db.add(rule)
+    db.commit()
+    return rule
+
+
+def make_occurrence(
+    db: Session, rule: ReminderRule, scheduled_at: datetime, **overrides: object
+) -> ReminderOccurrence:
+    values: dict[str, object] = {
+        "rule_id": rule.id,
+        "elder_user_id": rule.elder_user_id,
+        "kind": rule.kind,
+        "title": rule.title,
+        "note": rule.note,
+        "local_date": scheduled_at.astimezone(ZoneInfo(rule.timezone)).date(),
+        "scheduled_at": scheduled_at,
+        "deadline_at": scheduled_at + timedelta(minutes=rule.ack_window_minutes),
+        "status": OccurrenceStatus.SCHEDULED,
+        **overrides,
+    }
+    occ = ReminderOccurrence(**values)
+    db.add(occ)
+    db.commit()
+    return occ
