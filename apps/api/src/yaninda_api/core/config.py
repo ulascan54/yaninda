@@ -10,6 +10,10 @@ class Settings(BaseSettings):
 
     app_name: str = "Yanında API"
     environment: str = "development"
+    # SQLAlchemy biçimi: postgresql+psycopg://kullanici:parola@sunucu:port/veritabani
+    database_url: str = "postgresql+psycopg://yaninda:yaninda_dev@localhost:5432/yaninda"
+    # Veritabanına bağlanırken en fazla kaç saniye beklenecek
+    database_connect_timeout: int = 3
 
 
 @lru_cache
