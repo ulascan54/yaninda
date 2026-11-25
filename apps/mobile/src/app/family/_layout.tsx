@@ -1,12 +1,18 @@
 import { Stack } from 'expo-router';
 
+import { useDeviceRegistration } from '@/lib/device';
+import { configureNotificationHandler } from '@/lib/notifications';
 import { brand } from '@/theme/colors';
+
+configureNotificationHandler();
 
 /**
  * Aile alanı: sade bir ana liste + üst üste açılan ekranlar (sekme yok).
  * Alt ekranlarda geri düğmeli başlık görünür; ana ekran kendi büyük başlığını çizer.
  */
 export default function FamilyLayout() {
+  // Aile bireyinin cihazı da kaydedilir (gecikme bildirimleri bu cihazlara gönderilir).
+  useDeviceRegistration();
   return (
     <Stack
       screenOptions={{

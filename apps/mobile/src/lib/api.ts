@@ -11,6 +11,8 @@ export type User = {
   role: UserRole;
   display_name: string;
   email: string | null;
+  /** Kilit ekranında hatırlatma ayrıntıları gösterilsin mi (Aşama 5). */
+  lock_screen_details?: boolean;
 };
 
 export type TokenResponse = {

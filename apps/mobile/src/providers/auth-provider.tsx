@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { api, refreshSession, setSessionExpiredHandler, type TokenResponse, type User } from '@/lib/api';
+import { cleanupDeviceBeforeSignOut } from '@/lib/device';
 import { tokenStore } from '@/lib/token-store';
 
 type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
@@ -61,6 +62,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    // Sunucudaki cihaz kaydını ve bu cihazdaki planlı bildirimleri temizle (hata olsa da devam).
+    await cleanupDeviceBeforeSignOut().catch(() => {});
     const refreshToken = await tokenStore.getRefreshToken();
     if (refreshToken) {
       await api('/auth/logout', {

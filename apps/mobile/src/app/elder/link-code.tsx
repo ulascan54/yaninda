@@ -5,7 +5,7 @@ import { StyleSheet } from 'react-native';
 
 import { FormError } from '@/components/screen';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/text-field';
 import { Text } from '@/components/ui/text';
 import { View } from '@/components/ui/view';
 import { acceptLinkCode, previewInviteCode } from '@/features/elder/api';
@@ -136,7 +136,7 @@ export default function ElderLinkCodeScreen() {
         Sizi takip etmek isteyen aile bireyinin verdiği 8 karakterlik kodu yazın. Kodu girdikten
         sonra kimin bağlanmak istediğini görecek, sonra karar vereceksiniz.
       </Text>
-      <Input
+      <TextField
         label="Bağlantı kodu"
         value={code}
         onChangeText={setCode}
