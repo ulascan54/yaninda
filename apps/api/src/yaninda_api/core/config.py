@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -27,6 +28,14 @@ class Settings(BaseSettings):
     # daha uzun tutulur ve her kullanımda yenilenir (uygulama açıldıkça süre uzar).
     refresh_token_days_elder: int = 180
     invite_code_hours: int = 48
+
+    # --- Worker ve push bildirimleri ---
+    # Worker döngüsü aralığı (saniye)
+    worker_interval_seconds: int = 30
+    # "log": yalnızca log'a yazar (geliştirme); "expo": Expo Push Service'e gönderir
+    push_provider: Literal["log", "expo"] = "log"
+    # Expo hesabında "Enhanced Security for Push" açıksa gerekir (isteğe bağlı)
+    expo_access_token: SecretStr | None = None
 
 
 @lru_cache
