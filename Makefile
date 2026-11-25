@@ -1,11 +1,12 @@
 # Yanında — sık kullanılan geliştirme komutları (macOS)
 API_PORT ?= 8100
 
-.PHONY: help setup db-setup api mobile ios test lint check
+.PHONY: help setup db-setup migrate api mobile ios test lint check
 
 help:
 	@echo "make setup     Bağımlılıkları kur (api + mobile)"
 	@echo "make db-setup  Yerel PostgreSQL rolü ve veritabanlarını oluştur"
+	@echo "make migrate   Veritabanını en güncel göçe yükselt (alembic upgrade head)"
 	@echo "make api       FastAPI geliştirme sunucusunu başlat (0.0.0.0:$(API_PORT))"
 	@echo "make mobile    Expo geliştirme sunucusunu başlat"
 	@echo "make ios       Expo'yu başlatıp iOS simülatöründe aç"
@@ -15,12 +16,15 @@ help:
 setup:
 	cd apps/api && uv sync
 	cd apps/mobile && npm install
-	@test -f apps/api/.env || cp apps/api/.env.example apps/api/.env
+	./scripts/ensure_api_env.sh
 
 db-setup:
 	./scripts/db_setup.sh
 
-api:
+migrate:
+	cd apps/api && uv run alembic upgrade head
+
+api: migrate
 	cd apps/api && uv run fastapi dev src/yaninda_api/main.py --host 0.0.0.0 --port $(API_PORT)
 
 mobile:

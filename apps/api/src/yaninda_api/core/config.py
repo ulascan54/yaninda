@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,7 +16,19 @@ class Settings(BaseSettings):
     # Veritabanına bağlanırken en fazla kaç saniye beklenecek
     database_connect_timeout: int = 3
 
+    # --- Kimlik doğrulama ---
+    # Access token imzalama anahtarı. Zorunludur; en az 32 karakter.
+    # Üretmek için: python3 -c "import secrets; print(secrets.token_urlsafe(48))"
+    jwt_secret: SecretStr = Field(min_length=32)
+    access_token_minutes: int = 15
+    # Aile bireyleri 30 gün kullanılmazsa yeniden giriş yapar.
+    refresh_token_days_family: int = 30
+    # Yaşlı bireyin parolası yok; yeniden giriş yeni davet kodu gerektirir. Bu yüzden oturum
+    # daha uzun tutulur ve her kullanımda yenilenir (uygulama açıldıkça süre uzar).
+    refresh_token_days_elder: int = 180
+    invite_code_hours: int = 48
+
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    return Settings()  # type: ignore[call-arg]  # jwt_secret ortamdan gelir
