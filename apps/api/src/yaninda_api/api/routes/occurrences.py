@@ -8,13 +8,13 @@ from yaninda_api.api.deps import DbSession, ElderUser
 from yaninda_api.core.security import utcnow
 from yaninda_api.models import NotificationKind, ReminderOccurrence
 from yaninda_api.schemas.reminders import OccurrenceOut
+from yaninda_api.services.notifications import enqueue_family_notifications
 from yaninda_api.services.occurrences import (
     acknowledge,
     local_day_bounds,
     occurrences_query,
     resolve_range,
 )
-from yaninda_api.services.notifications import enqueue_family_notifications
 from yaninda_api.services.scheduling import elder_timezone
 
 router = APIRouter(tags=["occurrences"])
@@ -41,7 +41,7 @@ def my_occurrences(
 def acknowledge_occurrence(
     occurrence_id: uuid.UUID, user: ElderUser, db: DbSession
 ) -> OccurrenceOut:
-    """"Tamamladım" beyanı. Erken (planlanandan 60 dk önce) ya da iptal edilmişse 409."""
+    """ "Tamamladım" beyanı. Erken (planlanandan 60 dk önce) ya da iptal edilmişse 409."""
     now = utcnow()
     occ, late_after_missed = acknowledge(db, occurrence_id, user.id, now)
     if late_after_missed:

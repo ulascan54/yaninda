@@ -25,9 +25,7 @@ def test_patch_me(client: TestClient) -> None:
     family = register_family(client)
     elder = create_elder(client, family)
 
-    response = client.patch(
-        f"{API}/me", json={"lock_screen_details": True}, headers=auth(elder)
-    )
+    response = client.patch(f"{API}/me", json={"lock_screen_details": True}, headers=auth(elder))
     assert response.status_code == 200
     assert response.json()["lock_screen_details"] is True
     assert response.json()["display_name"] == "Fatma Teyze"
@@ -36,8 +34,14 @@ def test_patch_me(client: TestClient) -> None:
     assert response.json()["display_name"] == "Fatma"
     assert client.get(f"{API}/me", headers=auth(family)).json()["display_name"] == "Fatma"
 
-    assert client.patch(f"{API}/me", json={"display_name": ""}, headers=auth(family)).status_code == 422
-    assert client.patch(f"{API}/me", json={"display_name": None}, headers=auth(family)).status_code == 422
+    assert (
+        client.patch(f"{API}/me", json={"display_name": ""}, headers=auth(family)).status_code
+        == 422
+    )
+    assert (
+        client.patch(f"{API}/me", json={"display_name": None}, headers=auth(family)).status_code
+        == 422
+    )
     assert client.patch(f"{API}/me", json={}).status_code == 401
 
 

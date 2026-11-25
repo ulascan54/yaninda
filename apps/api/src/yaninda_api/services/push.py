@@ -81,9 +81,7 @@ class ExpoPushProvider:
     SEND_CHUNK = 100
     RECEIPTS_CHUNK = 1000
 
-    def __init__(
-        self, access_token: str | None = None, client: httpx.Client | None = None
-    ) -> None:
+    def __init__(self, access_token: str | None = None, client: httpx.Client | None = None) -> None:
         headers = {"Accept": "application/json", "Content-Type": "application/json"}
         if access_token:
             headers["Authorization"] = f"Bearer {access_token}"
@@ -163,6 +161,8 @@ class ExpoPushProvider:
 def get_push_provider(settings: Settings | None = None) -> PushProvider:
     settings = settings or get_settings()
     if settings.push_provider == "expo":
-        token = settings.expo_access_token.get_secret_value() if settings.expo_access_token else None
+        token = (
+            settings.expo_access_token.get_secret_value() if settings.expo_access_token else None
+        )
         return ExpoPushProvider(access_token=token or None)
     return LogPushProvider()

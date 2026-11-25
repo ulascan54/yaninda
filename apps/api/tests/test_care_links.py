@@ -48,7 +48,9 @@ def test_link_existing_flow(client: TestClient) -> None:
 
     # Oturumsuz ve aile bireyi önizlemesi: geçersiz kodla aynı yanıt
     anonymous = client.post(f"{API}/elder-invites/preview", json={"code": code})
-    as_family = client.post(f"{API}/elder-invites/preview", json={"code": code}, headers=auth(first))
+    as_family = client.post(
+        f"{API}/elder-invites/preview", json={"code": code}, headers=auth(first)
+    )
     assert anonymous.status_code == as_family.status_code == 404
 
     # Bağlantı kodu yeni hesap açmak için kullanılamaz
@@ -73,12 +75,15 @@ def test_link_existing_flow(client: TestClient) -> None:
     assert accepted.json()["family_user"]["display_name"] == "Mehmet"
     assert accepted.json()["elder_user"]["id"] == elder_id(elder)
 
-    again = client.post(f"{API}/elder-invites/accept-link", json={"code": code}, headers=auth(elder))
+    again = client.post(
+        f"{API}/elder-invites/accept-link", json={"code": code}, headers=auth(elder)
+    )
     assert again.status_code == 404  # tek kullanımlık
 
-    names = [x["family_user"]["display_name"] for x in client.get(
-        f"{API}/care-links", headers=auth(elder)
-    ).json()]
+    names = [
+        x["family_user"]["display_name"]
+        for x in client.get(f"{API}/care-links", headers=auth(elder)).json()
+    ]
     assert sorted(names) == ["Ayşe", "Mehmet"]
 
 
@@ -109,7 +114,9 @@ def test_device_login_flow(client: TestClient, db: Session) -> None:
     assert preview.json()["elder_display_name"] == "Fatma Teyze"
 
     # Bağlantı kabulü için kullanılamaz
-    wrong = client.post(f"{API}/elder-invites/accept-link", json={"code": code}, headers=auth(elder))
+    wrong = client.post(
+        f"{API}/elder-invites/accept-link", json={"code": code}, headers=auth(elder)
+    )
     assert wrong.status_code == 404
 
     redeemed = client.post(f"{API}/elder-invites/redeem", json={"code": code})
@@ -129,9 +136,9 @@ def test_device_login_code_requires_link(client: TestClient) -> None:
     assert response.status_code == 404
 
     # Kod üretildikten sonra bağ koparılırsa kod geçersizleşir
-    code = client.post(
-        f"{API}/elders/{elder_id(elder)}/login-codes", headers=auth(family)
-    ).json()["code"]
+    code = client.post(f"{API}/elders/{elder_id(elder)}/login-codes", headers=auth(family)).json()[
+        "code"
+    ]
     link_id = client.get(f"{API}/care-links", headers=auth(family)).json()[0]["id"]
     assert client.delete(f"{API}/care-links/{link_id}", headers=auth(elder)).status_code == 204
     assert client.post(f"{API}/elder-invites/preview", json={"code": code}).status_code == 404
@@ -162,7 +169,9 @@ def test_elder_revoke_cuts_access(client: TestClient) -> None:
     link_id = client.get(f"{API}/care-links", headers=auth(elder)).json()[0]["id"]
 
     assert client.delete(f"{API}/care-links/{link_id}", headers=auth(elder)).status_code == 204
-    assert client.get(f"{API}/elders/{elder_id(elder)}/today", headers=auth(family)).status_code == 404
+    assert (
+        client.get(f"{API}/elders/{elder_id(elder)}/today", headers=auth(family)).status_code == 404
+    )
     login_code = client.post(f"{API}/elders/{elder_id(elder)}/login-codes", headers=auth(family))
     assert login_code.status_code == 404
 

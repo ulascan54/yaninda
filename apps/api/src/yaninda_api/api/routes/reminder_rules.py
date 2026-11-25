@@ -23,9 +23,10 @@ def _linked_rule(db: Session, rule_id: uuid.UUID, user: User) -> ReminderRule:
     rule = db.scalars(
         select(ReminderRule).where(ReminderRule.id == rule_id).with_for_update()
     ).one_or_none()
-    if rule is None or active_link(
-        db, family_user_id=user.id, elder_user_id=rule.elder_user_id
-    ) is None:
+    if (
+        rule is None
+        or active_link(db, family_user_id=user.id, elder_user_id=rule.elder_user_id) is None
+    ):
         raise _RULE_NOT_FOUND
     return rule
 

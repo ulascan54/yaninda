@@ -139,7 +139,9 @@ def test_unlinked_family_gets_404_on_tracking(client: TestClient) -> None:
         assert response.status_code == 404, path
     assert client.post(f"{API}/elders/{elder_id(elder)}/login-codes", headers=h).status_code == 404
     # Yaşlı birey aile uç noktalarını kullanamaz
-    assert client.get(f"{API}/elders/{elder_id(elder)}/today", headers=auth(elder)).status_code == 403
+    assert (
+        client.get(f"{API}/elders/{elder_id(elder)}/today", headers=auth(elder)).status_code == 403
+    )
 
 
 def test_family_notifications_feed(client: TestClient, db: Session) -> None:

@@ -36,7 +36,10 @@ def test_elder_lists_own_occurrences(client: TestClient, db: Session) -> None:
 
     response = client.get(
         f"{API}/me/occurrences",
-        params={"from": (now - timedelta(hours=1)).isoformat(), "to": (now + timedelta(hours=5)).isoformat()},
+        params={
+            "from": (now - timedelta(hours=1)).isoformat(),
+            "to": (now + timedelta(hours=5)).isoformat(),
+        },
         headers=auth(elder),
     )
     assert response.status_code == 200
@@ -130,7 +133,10 @@ def test_one_days_ack_does_not_complete_next_day(client: TestClient, db: Session
     rule = make_rule(db, elder_id(elder))
     today = make_occurrence(db, rule, utcnow() - timedelta(minutes=5))
     tomorrow = make_occurrence(
-        db, rule, today.scheduled_at + timedelta(days=1), local_date=today.local_date + timedelta(days=1)
+        db,
+        rule,
+        today.scheduled_at + timedelta(days=1),
+        local_date=today.local_date + timedelta(days=1),
     )
 
     assert ack(client, elder, today).json()["status"] == "acknowledged"

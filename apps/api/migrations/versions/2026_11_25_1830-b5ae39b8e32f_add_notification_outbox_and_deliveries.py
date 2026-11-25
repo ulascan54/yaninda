@@ -29,9 +29,7 @@ def upgrade() -> None:
         sa.Column("body", sa.String(length=500), nullable=False),
         sa.Column(
             "status",
-            sa.Enum(
-                "pending", "sent", "no_devices", "cancelled", "failed", name="outbox_status"
-            ),
+            sa.Enum("pending", "sent", "no_devices", "cancelled", "failed", name="outbox_status"),
             nullable=False,
         ),
         sa.Column("attempts", sa.Integer(), server_default="0", nullable=False),

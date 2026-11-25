@@ -27,9 +27,7 @@ def _local_hhmm(value: datetime, tz_name: str) -> str:
     return value.astimezone(ZoneInfo(tz_name)).strftime("%H:%M")
 
 
-def _texts(
-    db: Session, occ: ReminderOccurrence, kind: NotificationKind
-) -> tuple[str, str]:
+def _texts(db: Session, occ: ReminderOccurrence, kind: NotificationKind) -> tuple[str, str]:
     elder = db.get(User, occ.elder_user_id)
     elder_name = elder.display_name if elder else "Yakınınız"
     tz_name = db.scalar(select(ReminderRule.timezone).where(ReminderRule.id == occ.rule_id))

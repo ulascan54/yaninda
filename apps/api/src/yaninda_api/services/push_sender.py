@@ -57,11 +57,15 @@ def _target_devices(db: Session, user_id: uuid.UUID) -> list[Device]:
     )
 
 
-def _send_one(db: Session, provider: PushProvider, outbox: NotificationOutbox, now: datetime) -> None:
+def _send_one(
+    db: Session, provider: PushProvider, outbox: NotificationOutbox, now: datetime
+) -> None:
     occ = db.get(ReminderOccurrence, outbox.occurrence_id)
-    if occ is None or active_link(
-        db, family_user_id=outbox.recipient_user_id, elder_user_id=occ.elder_user_id
-    ) is None:
+    if (
+        occ is None
+        or active_link(db, family_user_id=outbox.recipient_user_id, elder_user_id=occ.elder_user_id)
+        is None
+    ):
         # Bildirim kuyruğa girdikten sonra aile bağı sona erdi.
         outbox.status = OutboxStatus.CANCELLED
         outbox.last_error = "Aile bağı sona erdi"
@@ -214,7 +218,9 @@ def check_receipts(
             continue
         delivery.updated_at = now
         delivery.receipt_check_after = None
-        delivery.expo_receipt_id = delivery.expo_ticket_id  # Expo'da makbuz kimliği = ticket kimliği
+        delivery.expo_receipt_id = (
+            delivery.expo_ticket_id
+        )  # Expo'da makbuz kimliği = ticket kimliği
         if receipt.status == "ok":
             delivery.status = DeliveryStatus.PROVIDER_CONFIRMED
         else:
