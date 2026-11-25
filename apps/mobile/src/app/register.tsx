@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { FormError, Lead, Screen, ScreenTitle } from '@/components/screen';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/text-field';
 import { api, ApiError, type TokenResponse } from '@/lib/api';
 import { useAuth } from '@/providers/auth-provider';
 
@@ -48,8 +48,8 @@ export default function RegisterScreen() {
       <Lead>
         Hesabınızla yakınınızı davet edebilir ve hatırlatmalarını takip edebilirsiniz.
       </Lead>
-      <Input label="Adınız" value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
-      <Input
+      <TextField label="Adınız" value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
+      <TextField
         label="E-posta"
         value={email}
         onChangeText={setEmail}
@@ -58,7 +58,7 @@ export default function RegisterScreen() {
         autoComplete="email"
         textContentType="emailAddress"
       />
-      <Input
+      <TextField
         label={`Parola (en az ${MIN_PASSWORD} karakter)`}
         value={password}
         onChangeText={setPassword}

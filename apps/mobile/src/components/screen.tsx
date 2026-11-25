@@ -21,7 +21,7 @@ export function Screen({ children, centered = false }: ScreenProps) {
       >
         <ScrollView
           contentContainerStyle={[styles.content, centered && styles.centered]}
-          keyboardShouldPersistTaps="handled"
+          keyboardShouldPersistTaps="always"
         >
           {children}
         </ScrollView>

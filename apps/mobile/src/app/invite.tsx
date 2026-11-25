@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 
 import { FormError, Lead, Screen, ScreenTitle } from '@/components/screen';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/text-field';
 import { Text } from '@/components/ui/text';
 import { View } from '@/components/ui/view';
 import { api, ApiError, type TokenResponse } from '@/lib/api';
@@ -96,11 +96,11 @@ export default function InviteScreen() {
     <Screen>
       <ScreenTitle>Davet kodunu girin</ScreenTitle>
       <Lead>Yakınınızın size verdiği 8 karakterlik kodu yazın.</Lead>
-      <Input
+      <TextField
         label="Davet kodu"
         value={code}
         onChangeText={setCode}
-        placeholder="ABCD-EFGH"
+        hint="Örnek: ABCD-EFGH"
         autoCapitalize="characters"
         autoCorrect={false}
         autoComplete="off"

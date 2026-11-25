@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { FormError, Lead, Screen, ScreenTitle } from '@/components/screen';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/text-field';
 import { api, ApiError, type TokenResponse } from '@/lib/api';
 import { useAuth } from '@/providers/auth-provider';
 
@@ -39,7 +39,7 @@ export default function SignInScreen() {
     <Screen>
       <ScreenTitle>Aile bireyi girişi</ScreenTitle>
       <Lead>Yakınınızın hatırlatmalarını takip etmek için giriş yapın.</Lead>
-      <Input
+      <TextField
         label="E-posta"
         value={email}
         onChangeText={setEmail}
@@ -49,7 +49,7 @@ export default function SignInScreen() {
         textContentType="username"
         returnKeyType="next"
       />
-      <Input
+      <TextField
         label="Parola"
         value={password}
         onChangeText={setPassword}

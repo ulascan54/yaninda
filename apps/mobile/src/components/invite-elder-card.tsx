@@ -3,7 +3,7 @@ import { Share, StyleSheet } from 'react-native';
 
 import { FormError } from '@/components/screen';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/text-field';
 import { Text } from '@/components/ui/text';
 import { View } from '@/components/ui/view';
 import { api, ApiError } from '@/lib/api';
@@ -89,7 +89,7 @@ export function InviteElderCard() {
       <Text style={styles.muted}>
         Bir davet kodu oluşturun. Yakınınız bu kodu kendi telefonunda girerek parolasız giriş yapar.
       </Text>
-      <Input label="Yakınınızın adı" value={name} onChangeText={setName} placeholder="Ör. Fatma Teyze" />
+      <TextField label="Yakınınızın adı" value={name} onChangeText={setName} placeholder="Ör. Fatma Teyze" />
       <FormError message={error} />
       <Button label="Davet kodu oluştur" onPress={create} loading={loading} disabled={loading}>
         Davet kodu oluştur
