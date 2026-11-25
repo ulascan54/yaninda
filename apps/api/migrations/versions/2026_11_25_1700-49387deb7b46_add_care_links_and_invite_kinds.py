@@ -29,9 +29,7 @@ def upgrade() -> None:
         "care_links",
         sa.Column("family_user_id", sa.Uuid(), nullable=False),
         sa.Column("elder_user_id", sa.Uuid(), nullable=False),
-        sa.Column(
-            "status", sa.Enum("active", "revoked", name="care_link_status"), nullable=False
-        ),
+        sa.Column("status", sa.Enum("active", "revoked", name="care_link_status"), nullable=False),
         sa.Column("consented_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("revoked_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("revoked_by_user_id", sa.Uuid(), nullable=True),
@@ -118,9 +116,7 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """Downgrade schema."""
-    op.drop_constraint(
-        op.f("ck_elder_invites_target_matches_kind"), "elder_invites", type_="check"
-    )
+    op.drop_constraint(op.f("ck_elder_invites_target_matches_kind"), "elder_invites", type_="check")
     op.drop_constraint(op.f("ck_elder_invites_new_elder_has_name"), "elder_invites", type_="check")
     op.execute("DELETE FROM elder_invites WHERE elder_display_name IS NULL")
     op.alter_column(

@@ -14,10 +14,8 @@ router = APIRouter(prefix="/care-links", tags=["care-links"])
 
 @router.get("")
 def list_care_links(user: CurrentUser, db: DbSession) -> list[CareLinkOut]:
-    """Aile bireyi: bağlı olduğu yaşlı bireyler. Yaşlı birey: kendisini takip eden aile bireyleri."""
-    party = (
-        CareLink.family_user_id if user.role == UserRole.FAMILY else CareLink.elder_user_id
-    )
+    """Aile bireyi: bağlı yaşlı bireyler. Yaşlı birey: kendisini takip eden aile bireyleri."""
+    party = CareLink.family_user_id if user.role == UserRole.FAMILY else CareLink.elder_user_id
     links = db.scalars(
         select(CareLink)
         .where(party == user.id, CareLink.status == CareLinkStatus.ACTIVE)
@@ -43,7 +41,5 @@ def revoke_care_link(link_id: uuid.UUID, user: CurrentUser, db: DbSession) -> No
     ).one_or_none()
     if revoked is None:
         db.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Bu bağlantı bulunamadı."
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bu bağlantı bulunamadı.")
     db.commit()

@@ -7,7 +7,15 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tests.helpers import API, auth, create_elder, elder_id, make_occurrence, make_rule, register_family
+from tests.helpers import (
+    API,
+    auth,
+    create_elder,
+    elder_id,
+    make_occurrence,
+    make_rule,
+    register_family,
+)
 from yaninda_api.core.security import utcnow
 from yaninda_api.models import (
     DeliveryStatus,

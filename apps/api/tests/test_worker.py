@@ -1,4 +1,5 @@
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
@@ -77,7 +78,7 @@ def test_worker_marks_missed_once_and_notifies_each_family_member(
         r.kind == NotificationKind.MISSED and r.status == OutboxStatus.NO_DEVICES for r in rows
     )
     assert rows[0].title == "Fatma Teyze henüz onaylamadı"
-    hhmm = (occ.scheduled_at + timedelta(hours=3)).strftime("%H:%M")  # İstanbul = UTC+3
+    hhmm = occ.scheduled_at.astimezone(ZoneInfo("Europe/Istanbul")).strftime("%H:%M")
     assert rows[0].body == f"{hhmm} Tansiyon ilacı hatırlatması 30 dakikadır onay bekliyor."
     assert rows[0].body.endswith("Tansiyon ilacı hatırlatması 30 dakikadır onay bekliyor.")
 
@@ -117,9 +118,10 @@ def test_on_time_ack_wins_over_worker(client: TestClient, db: Session) -> None:
     rule = make_rule(db, elder_id(elder), active=False)
     occ = make_occurrence(db, rule, utcnow() - timedelta(minutes=5))
 
-    assert client.post(f"{API}/occurrences/{occ.id}/acknowledge", headers=auth(elder)).json()[
-        "status"
-    ] == "acknowledged"
+    assert (
+        client.post(f"{API}/occurrences/{occ.id}/acknowledge", headers=auth(elder)).json()["status"]
+        == "acknowledged"
+    )
     # Süre dolduktan sonra worker çalışsa da onaylı oluşum missed olmaz
     assert run_once(db, utcnow() + timedelta(hours=1)).missed == 0
     assert outbox_rows(db) == []

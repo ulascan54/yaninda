@@ -16,7 +16,9 @@ ELDER_NOT_FOUND = HTTPException(
 )
 
 
-def active_link(db: Session, *, family_user_id: uuid.UUID, elder_user_id: uuid.UUID) -> CareLink | None:
+def active_link(
+    db: Session, *, family_user_id: uuid.UUID, elder_user_id: uuid.UUID
+) -> CareLink | None:
     return db.scalars(
         select(CareLink).where(
             CareLink.family_user_id == family_user_id,

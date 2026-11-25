@@ -2,6 +2,7 @@ import uuid
 from datetime import date, datetime, time
 from functools import lru_cache
 from typing import Annotated
+from zoneinfo import available_timezones
 
 from pydantic import (
     AfterValidator,
@@ -12,7 +13,6 @@ from pydantic import (
     StringConstraints,
     field_validator,
 )
-from zoneinfo import available_timezones
 
 from yaninda_api.models import OccurrenceStatus, ReminderKind, ReminderOccurrence, ReminderRule
 
@@ -31,7 +31,7 @@ def _check_timezone(value: str) -> str:
 
 
 def _parse_local_time(value: object) -> object:
-    """"HH:MM" (24 saat) biçimini kabul eder; saniye kabul edilmez."""
+    """ "HH:MM" (24 saat) biçimini kabul eder; saniye kabul edilmez."""
     if isinstance(value, str):
         parts = value.split(":")
         if len(parts) != 2 or not all(p.isdigit() and len(p) == 2 for p in parts):
@@ -52,7 +52,9 @@ def _check_weekdays(value: list[int]) -> list[int]:
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 # Boş not saklanmaz (null olur)
 Note = Annotated[
-    str, StringConstraints(strip_whitespace=True, max_length=300), AfterValidator(lambda v: v or None)
+    str,
+    StringConstraints(strip_whitespace=True, max_length=300),
+    AfterValidator(lambda v: v or None),
 ]
 Timezone = Annotated[str, AfterValidator(_check_timezone)]
 LocalTime = Annotated[
@@ -162,3 +164,18 @@ class OccurrenceOut(BaseModel):
             missed_at=occ.missed_at,
             is_late=occ.status == OccurrenceStatus.ACKNOWLEDGED_LATE,
         )
+
+
+class TodaySummary(BaseModel):
+    total: int
+    acknowledged: int
+    acknowledged_late: int
+    missed: int
+    pending: int  # Henüz onay bekleyen (`scheduled`)
+
+
+class TodayOut(BaseModel):
+    date: date
+    timezone: str
+    summary: TodaySummary
+    occurrences: list[OccurrenceOut]

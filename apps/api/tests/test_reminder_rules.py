@@ -71,9 +71,7 @@ def test_create_and_list_rule(client: TestClient, pair: tuple[dict, dict]) -> No
         {"kind": "walk"},
     ],
 )
-def test_rule_validation(
-    client: TestClient, pair: tuple[dict, dict], overrides: dict
-) -> None:
+def test_rule_validation(client: TestClient, pair: tuple[dict, dict], overrides: dict) -> None:
     family, elder = pair
     response = client.post(
         f"{API}/elders/{elder_id(elder)}/reminder-rules",
@@ -114,7 +112,9 @@ def test_delete_is_soft_and_cancels_future(
 ) -> None:
     family, elder = pair
     rule = create_rule(client, family, elder)
-    assert client.delete(f"{API}/reminder-rules/{rule['id']}", headers=auth(family)).status_code == 204
+    assert (
+        client.delete(f"{API}/reminder-rules/{rule['id']}", headers=auth(family)).status_code == 204
+    )
 
     stored = db.get(ReminderRule, uuid.UUID(rule["id"]))
     assert stored is not None and stored.active is False
@@ -136,9 +136,13 @@ def test_unlinked_family_gets_404_on_rule_endpoints(
     stranger = register_family(client, email="yabanci@example.com", name="Yabancı")
     h = auth(stranger)
 
-    assert client.get(f"{API}/elders/{elder_id(elder)}/reminder-rules", headers=h).status_code == 404
     assert (
-        client.post(f"{API}/elders/{elder_id(elder)}/reminder-rules", json=RULE, headers=h).status_code
+        client.get(f"{API}/elders/{elder_id(elder)}/reminder-rules", headers=h).status_code == 404
+    )
+    assert (
+        client.post(
+            f"{API}/elders/{elder_id(elder)}/reminder-rules", json=RULE, headers=h
+        ).status_code
         == 404
     )
     assert client.patch(f"{API}/reminder-rules/{rule['id']}", json={}, headers=h).status_code == 404
@@ -184,7 +188,9 @@ def test_rule_update_does_not_touch_past_or_acknowledged(
 ) -> None:
     family, elder = pair
     rule = create_rule(client, family, elder)
-    occurrences = db.scalars(select(ReminderOccurrence).order_by(ReminderOccurrence.local_date)).all()
+    occurrences = db.scalars(
+        select(ReminderOccurrence).order_by(ReminderOccurrence.local_date)
+    ).all()
     first = occurrences[0]
     first.status = OccurrenceStatus.ACKNOWLEDGED
     first.acknowledged_at = utcnow()
@@ -226,17 +232,27 @@ def _rule(local_time: time, tz: str, weekdays: list[int] | None = None) -> Remin
 
 def test_istanbul_has_fixed_offset() -> None:
     tz = ZoneInfo("Europe/Istanbul")
-    assert local_to_utc(date(2027, 1, 15), time(8, 30), tz) == datetime(2027, 1, 15, 5, 30, tzinfo=UTC)
-    assert local_to_utc(date(2027, 7, 15), time(8, 30), tz) == datetime(2027, 7, 15, 5, 30, tzinfo=UTC)
+    assert local_to_utc(date(2027, 1, 15), time(8, 30), tz) == datetime(
+        2027, 1, 15, 5, 30, tzinfo=UTC
+    )
+    assert local_to_utc(date(2027, 7, 15), time(8, 30), tz) == datetime(
+        2027, 7, 15, 5, 30, tzinfo=UTC
+    )
 
 
 def test_spring_forward_nonexistent_time_moves_to_next_valid_minute() -> None:
     tz = ZoneInfo("Europe/Berlin")
     # 2027-03-28 02:00 → 03:00 (CET → CEST); 02:30 yaşanmaz → 03:00 CEST = 01:00 UTC
-    assert local_to_utc(date(2027, 3, 28), time(2, 30), tz) == datetime(2027, 3, 28, 1, 0, tzinfo=UTC)
+    assert local_to_utc(date(2027, 3, 28), time(2, 30), tz) == datetime(
+        2027, 3, 28, 1, 0, tzinfo=UTC
+    )
     # Bir gün önce ve sonra normal
-    assert local_to_utc(date(2027, 3, 27), time(2, 30), tz) == datetime(2027, 3, 27, 1, 30, tzinfo=UTC)
-    assert local_to_utc(date(2027, 3, 29), time(2, 30), tz) == datetime(2027, 3, 29, 0, 30, tzinfo=UTC)
+    assert local_to_utc(date(2027, 3, 27), time(2, 30), tz) == datetime(
+        2027, 3, 27, 1, 30, tzinfo=UTC
+    )
+    assert local_to_utc(date(2027, 3, 29), time(2, 30), tz) == datetime(
+        2027, 3, 29, 0, 30, tzinfo=UTC
+    )
 
 
 def test_fall_back_ambiguous_time_uses_first_occurrence() -> None:
@@ -245,7 +261,9 @@ def test_fall_back_ambiguous_time_uses_first_occurrence() -> None:
     assert local_to_utc(date(2027, 10, 31), time(2, 30), tz) == datetime(
         2027, 10, 31, 0, 30, tzinfo=UTC
     )
-    assert local_to_utc(date(2027, 11, 1), time(2, 30), tz) == datetime(2027, 11, 1, 1, 30, tzinfo=UTC)
+    assert local_to_utc(date(2027, 11, 1), time(2, 30), tz) == datetime(
+        2027, 11, 1, 1, 30, tzinfo=UTC
+    )
 
 
 def test_planned_times_respects_weekdays_and_window() -> None:
