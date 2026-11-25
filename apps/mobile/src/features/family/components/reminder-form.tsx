@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { FormError } from '@/components/screen';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/text-field';
 import { Text } from '@/components/ui/text';
 import { ApiError } from '@/lib/api';
 import { brand } from '@/theme/colors';
@@ -128,14 +128,14 @@ export function ReminderForm({ initial, submitLabel, onSubmit }: Props) {
         })}
       </View>
 
-      <Input
+      <TextField
         label="Başlık"
         value={title}
         onChangeText={setTitle}
         maxLength={TITLE_MAX}
         placeholder="Ör. Tansiyon ilacı"
       />
-      <Input
+      <TextField
         label="Not (isteğe bağlı)"
         value={note}
         onChangeText={setNote}

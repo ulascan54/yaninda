@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { FormError, Lead } from '@/components/screen';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/text-field';
 import { updateMyDisplayName } from '@/features/family/api';
 import { Card, Muted, Note, SectionTitle } from '@/features/family/components/common';
 import { FamilyScreen } from '@/features/family/components/family-screen';
@@ -47,7 +47,7 @@ export default function FamilySettingsScreen() {
       <Card>
         <SectionTitle>Adınız</SectionTitle>
         <Lead>Yakınlarınız sizi bu adla görür.</Lead>
-        <Input
+        <TextField
           label="Görünen ad"
           value={name}
           onChangeText={(v) => {
